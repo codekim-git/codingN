@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파이썬 핵심 개념 완벽 가이드 (전체 통합본)</title>
+    <style>
+        :root { --primary-color: #34dbc5; --secondary-color: #09c8a2; --accent-color: #e67e22; --bg-color: #f8f9fa; --text-color: #2c3e50; --code-bg: #2d3436; }
+        body { font-family: 'Pretendard', sans-serif; line-height: 1.7; color: var(--text-color); background-color: var(--bg-color); margin: 0; padding: 0; }
+        .container { max-width: 1000px; margin: 40px auto; background: rgb(248, 223, 210); padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 40px; border-bottom: 3px solid var(--primary-color); padding-bottom: 15px; }
+        
+        .menu-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .menu-item { background: var(--primary-color); color: rgb(251, 235, 235); padding: 25px; text-align: center; border-radius: 10px; cursor: pointer; transition: transform 0.2s; font-size: 1.5em; font-weight: bold; }
+        .menu-item:hover { transform: translateY(-5px); background: #340ab2; }
+
+        .detail-section { display: none; animation: fadeIn 0.5s; }
+        .detail-section.active { display: block; }
+        h2 { color: var(--primary-color); border-left: 5px solid var(--primary-color); padding-left: 15px; margin-top: 30px; }
+        h3 { color: var(--accent-color); margin-top: 25px; background: #fff3e0; padding: 10px; border-radius: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95em; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        
+        code { background: #f1f1f1; padding: 2px 5px; border-radius: 4px; font-family: 'Consolas', monospace; color: #e74c3c; }
+        .example-box { background: var(--code-bg); color: #dfe6e9; padding: 20px; border-radius: 8px; font-family: 'Consolas', monospace; margin: 15px 0; overflow-x: auto; white-space: pre; line-height: 1.5; }
+        .highlight { color: #ffeaa7; font-weight: bold; }
+        .comment { color: #636e72; }
+
+        .back-btn { display: inline-block; margin-top: 30px; padding: 10px 20px; background: #95a5a6; color: white; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 1em; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="main-menu">
+        <h1>🐍 파이썬5 </h1>
+        <p style="text-align: center;"> 주제를 선택하세요.</p>
+        <div class="menu-list">
+            <div class="menu-item" onclick="showDetail('tuple')">1. 튜플 (Tuple)</div>
+            <div class="menu-item" onclick="showDetail('set')">2. 집합 (Set)</div>
+            <div class="menu-item" onclick="showDetail('dict')">3. 딕셔너리 (Dictionary)</div>
+            <div class="menu-item" onclick="showDetail('func')">4. 함수 (Function)</div>
+        </div>
+    </div>
+
+    <!-- 1. 튜플 섹션 -->
+    <div id="tuple" class="detail-section">
+        <h2>1. 튜플 (Tuple)</h2>
+        <p>여러 개의 데이터를 저장하는 군집 자료구조로, <strong>값을 변경할 수 없는(Immutable)</strong> 특징을 가집니다 [1].</p>
+        
+        <h3>핵심 특징</h3>
+        <ul>
+            <li>수정이 불가능하여 저장된 항목이 손상될 우려가 없습니다 [1].</li>
+            <li>빈 튜플은 <code>()</code> 또는 <code>tuple()</code>로 만듭니다 [2].</li>
+            <li><strong>주의:</strong> 요소가 하나인 튜플은 반드시 뒤에 콤마를 붙여야 합니다. <code>(값, )</code> [2].</li>
+        </ul>
+
+        <h3>주요 함수 및 메서드</h3>
+        <table>
+            <tr><th>기능</th><th>설명</th><th>예시</th></tr>
+            <tr><td><code>len(tu)</code></td><td>튜플 데이터 개수 반환</td><td><code>len((1,2,3)) # 3</code> [3]</td></tr>
+            <tr><td><code>sum(tu)</code></td><td>데이터의 합 반환</td><td><code>sum((1,2)) # 3</code> [3]</td></tr>
+            <tr><td><code>sorted(tu)</code></td><td>정렬하여 <b>리스트</b>로 반환</td><td><code>sorted((3,1)) # [2, 4]</code> [3]</td></tr>
+            <tr><td><code>count(x)</code></td><td>값 x의 개수 반환</td><td><code>(1,1,2).count(1) # 2</code> [3]</td></tr>
+        </table>
+
+        <h3>사용 예제</h3>
+        <div class="example-box">
+tu = (1, 'a', 1 > 0) <span class="comment"># 다양한 자료형 포함 가능</span>
+print(tu)        <span class="comment"># 인덱싱 결과: 1</span>
+print(tu[0:2])      <span class="comment"># 슬라이싱 결과: (1, 'a')</span> [2]</div>
+        <button class="back-btn" onclick="showMain()">← 목록으로 돌아가기</button>
+    </div>
+
+    <!-- 2. 집합 섹션 -->
+    <div id="set" class="detail-section">
+        <h2>2. 집합 (Set)</h2>
+        <p>순서가 없고 <strong>중복을 허용하지 않는</strong> 자료구조로, 중복 제거 필터로 사용됩니다 [5].</p>
+        
+        <h3>핵심 연산 (Operator)</h3>
+        <table>
+            <tr><th>연산</th><th>기호 / 메서드</th><th>설명</th></tr>
+            <tr><td>합집합</td><td><code>|</code> / <code>union()</code></td><td>A, B의 모든 요소 [6]</td></tr>
+            <tr><td>교집합</td><td><code>&</code> / <code>intersection()</code></td><td>공통된 요소 [6]</td></tr>
+            <tr><td>차집합</td><td><code>-</code> / <code>difference()</code></td><td>한 쪽에만 속하는 요소 [6]</td></tr>
+            <tr><td>대칭차집합</td><td><code>^</code> / <code>symmetric_difference()</code></td><td>공통 요소를 제외한 나머지 [6]</td></tr>
+        </table>
+
+        <h3>요소 관리</h3>
+        <div class="example-box">
+s = {1, 2, 3, 3} <span class="comment"># 중복은 자동 제거됨 -> {1, 2, 3}</span> [5]
+s.add(4)         <span class="comment"># 한 개 추가</span> [7]
+s.update([3, 8]) <span class="comment"># 여러 개 추가</span> [7]
+s.remove(1)      <span class="comment"># 삭제 (요소가 없으면 에러)</span> [7]
+s.discard(10)    <span class="comment"># 안전 삭제 (요소가 없어도 에러 미발생)</span> [7]</div>
+        <button class="back-btn" onclick="showMain()">← 목록으로 돌아가기</button>
+    </div>
+
+    <!-- 3. 딕셔너리 섹션 -->
+    <div id="dict" class="detail-section">
+        <h2>3. 딕셔너리 (Dictionary)</h2>
+        <p><strong>키(Key)와 값(Value)</strong>의 쌍으로 연관된 데이터를 관리합니다 [9].</p>
+        
+        <h3>주요 특징</h3>
+        <ul>
+            <li>키는 중복될 수 없으며, 변경 불가능한 값이어야 합니다 [9].</li>
+            <li>인덱스 대신 <strong>키</strong>를 통해 값에 접근합니다. <code>dic[Key]</code> [10].</li>
+            <li>이미 존재하는 키에 값을 대입하면 기존 값이 <strong>수정</strong>됩니다 [11].</li>
+        </ul>
+
+        <h3>상세 메서드</h3>
+        <div class="example-box">
+d = {'name': 'popo', 'age': 5}
+print(d.keys())    <span class="comment"># 모든 키 추출</span> [11]
+print(d.values())  <span class="comment"># 모든 값 추출</span> [11]
+print(d.items())   <span class="comment"># (키, 값) 쌍을 튜플로 반환</span> [11]
+print(d.get('city')) <span class="comment"># 안전하게 접근 (없으면 None)</span> [11]</div>
+        <button class="back-btn" onclick="showMain()">← 목록으로 돌아가기</button>
+    </div>
+
+    <!-- 4. 함수 섹션 (보완본 유지) -->
+    <div id="func" class="detail-section">
+        <h2>4. 함수 (Function)</h2>
+        <p>특정 기능을 위해 작성된 코드 집합으로 <code>def</code>를 통해 정의합니다 [12].</p>
+        
+        <h3>(1) 반환값 (return)</h3>
+        <p>함수는 결과값을 <strong>단 하나</strong>만 돌려줍니다 [13].</p>
+        <div class="example-box">
+def multi_calc(a, b):
+    return a+b, a-b  <span class="comment"># 두 값을 리턴하는 것 같지만 (8, 2)라는 '튜플' 하나를 반환</span> [13]</div>
+
+        <h3>(2) 변수의 범위 (Scope)</h3>
+        <p>함수 안에서 만든 지역 변수는 함수 밖에서는 사용할 수 없습니다 [13].</p>
+        <div class="example-box">
+num = 10 <span class="comment"># 전역 변수</span>
+def change():
+    num = 20 <span class="comment"># 지역 변수 (밖의 num과는 이름만 같은 별개)</span>
+change()
+print(num) <span class="comment"># 결과: 10 (변하지 않음)</span> [13]</div>
+
+        <h3>(3) 가변 인자 (*args, **kwargs)</h3>
+        <table>
+            <tr><th>형태</th><th>전달 방식</th><th>처리 구조</th></tr>
+            <tr><td><code>*args</code></td><td>일반 인수 나열</td><td><b>튜플 (Tuple)</b> [14]</td></tr>
+            <tr><td><code>**kwargs</code></td><td><code>key=value</code> 형태</td><td><b>딕셔너리 (Dict)</b> [14]</td></tr>
+        </table>
+        <button class="back-btn" onclick="showMain()">← 목록으로 돌아가기</button>
+    </div>
+</div>
+
+<script>
+    function showDetail(id) {
+        document.getElementById('main-menu').style.display = 'none';
+        const sections = document.getElementsByClassName('detail-section');
+        for(let s of sections) s.classList.remove('active');
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+    function showMain() {
+        document.getElementById('main-menu').style.display = 'block';
+        const sections = document.getElementsByClassName('detail-section');
+        for(let s of sections) s.classList.remove('active');
+    }
+</script>
+
+</body>
+</html>
