@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파이썬 핵심 개념 마스터 퀴즈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --primary: #3776ab; --secondary: #ffde57; --success: #2ecc71; --error: #e74c3c; --bg: #f8f9fa; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+        .container { max-width: 700px; width: 100%; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 40px; }
+        
+        /* 메인 메뉴 스타일 */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .menu-btn { padding: 25px; font-size: 1.2rem; font-weight: bold; border: 2px solid var(--primary); background: white; color: var(--primary); border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .menu-btn:hover { background: var(--primary); color: white; transform: translateY(-5px); }
+
+        /* 퀴즈 영역 스타일 */
+        #quiz-area { display: none; }
+        .question { font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; color: #2d3436; }
+        .code-box { background: #2d3436; color: #fab1a0; padding: 20px; border-radius: 12px; font-family: 'Fira Code', monospace; font-size: 1rem; margin-bottom: 25px; white-space: pre-wrap; line-height: 1.6; }
+        .options { display: grid; gap: 12px; }
+        .option-btn { padding: 15px; border: 2px solid #eee; border-radius: 10px; background: white; cursor: pointer; font-size: 1.1rem; text-align: left; transition: 0.2s; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f7ff; }
+        .option-btn.correct { background-color: var(--success) !important; color: white; border-color: var(--success); }
+        .option-btn.wrong { background-color: var(--error) !important; color: white; border-color: var(--error); }
+
+        .footer { margin-top: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .back-home { color: #636e72; cursor: pointer; text-decoration: underline; }
+        #next-btn { padding: 12px 35px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; display: none; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 메인 메뉴 -->
+    <div id="main-menu">
+        <h1>🐍 파이썬 마스터 퀴즈</h1>
+        <p style="text-align: center; margin-bottom: 30px;">도전할 주제를 선택하세요 (각 10~15문제)</p>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="startQuiz('tuple')">1. 튜플 (Tuple)</button>
+            <button class="menu-btn" onclick="startQuiz('set')">2. 집합 (Set)</button>
+            <button class="menu-btn" onclick="startQuiz('dict')">3. 딕셔너리 (Dict)</button>
+            <button class="menu-btn" onclick="startQuiz('func')">4. 함수 (Function)</button>
+        </div>
+    </div>
+
+    <!-- 퀴즈 영역 -->
+    <div id="quiz-area">
+        <h2 id="topic-title" style="color: var(--primary); font-size: 1rem; text-transform: uppercase;"></h2>
+        <div class="question" id="q-text"></div>
+        <div id="q-code-container">
+            <div class="code-box" id="q-code"></div>
+        </div>
+        <div class="options" id="q-options"></div>
+        <div class="footer">
+            <span class="back-home" onclick="goHome()">🏠 메인으로</span>
+            <span id="score-status"></span>
+            <button id="next-btn" onclick="loadQuestion()">다음 문제</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 소스 자료를 바탕으로 생성한 방대한 퀴즈 데이터
+    const allQuizzes = {
+        tuple: [
+            { q: "튜플에 대한 설명 중 틀린 것은?", code: "tu = (1, 2, 3)", opts: ["수정이 불가능하다", "소괄호를 사용한다", "del tu으로 요소를 지울 수 있다", "메모리 효율이 좋다"], ans: 2 },
+            { q: "요소가 하나인 튜플을 올바르게 생성한 것은?", code: "", opts: ["t = (10)", "t = (10, )", "t = [1]", "t = {10}"], ans: 1 },
+            { q: "다음 코드의 실행 결과는?", code: "tu = (1, 'a', 1 > 0)\nprint(tu[0:2])", opts: ["(1, 'a')", "(1, 'a', True)", "[1, 'a']", "에러 발생"], ans: 0 },
+            { q: "튜플 연산 결과로 알맞은 것은?", code: "t1 = (1, 2)\nt2 = (3, 4)\nprint(t1 + t2)", opts: ["(4, 6)", "(1, 2, 3, 4)", "((1, 2), (3, 4))", "에러 발생"], ans: 1 },
+            { q: "튜플 반복 연산 결과는?", code: "t = (1, 2)\nprint(t * 3)", opts: ["(3, 6)", "(1, 2, 1, 2, 1, 2)", "(1, 1, 1, 2, 2, 2)", "에러 발생"], ans: 1 },
+            { q: "튜플의 길이를 구하는 함수는?", code: "tu = (1, 2, 3, 4, 5)", opts: ["count(tu)", "size(tu)", "len(tu)", "length(tu)"], ans: 2 },
+            { q: "데이터의 위치를 찾는 메서드는?", code: "tu = ('a', 'b', 'c')\nprint(tu.index('b'))", opts: ["0", "1", "2", "None"], ans: 1 },
+            { q: "sorted() 함수를 튜플에 사용하면 반환되는 타입은?", code: "tu = (3, 1, 2)\nresult = sorted(tu)", opts: ["튜플(tuple)", "리스트(list)", "집합(set)", "문자열(str)"], ans: 1 },
+            { q: "튜플에서 특정 값의 개수를 세는 메서드는?", code: "tu = (1, 1, 2, 3)", opts: ["find()", "search()", "count()", "index()"], ans: 2 },
+            { q: "다음 중 에러가 발생하는 코드는?", code: "tu = (1, 2, 3)", opts: ["print(tu)", "tu = 10", "a, b, c = tu", "tu2 = tu + (4,)"], ans: 1 }
+        ],
+        set: [
+            { q: "집합(Set)의 가장 큰 특징 두 가지는?", code: "", opts: ["순서가 있고 중복 허용", "순서가 없고 중복 허용", "순서가 없고 중복 불허", "순서가 있고 중복 불허"], ans: 2 },
+            { q: "다음 코드의 출력 결과는?", code: "s = {3, 6, 9, 3, 6, 9}\nprint(s)", opts: ["{3, 6, 9, 3, 6, 9}", "{3, 6, 9}", "{9, 6, 3, 9, 6, 3}", "에러"], ans: 1 },
+            { q: "빈 집합을 만드는 올바른 방법은?", code: "", opts: ["s = {}", "s = set()", "s = []", "s = ()"], ans: 1 },
+            { q: "집합에 요소를 하나 추가할 때 사용하는 메서드는?", code: "s = {1, 2}", opts: ["append()", "add()", "update()", "insert()"], ans: 1 },
+            { q: "여러 개의 요소를 한꺼번에 추가하는 메서드는?", code: "s = {1, 2}", opts: ["add()", "plus()", "update()", "extend()"], ans: 2 },
+            { q: "요소가 없어도 에러를 발생시키지 않고 삭제하는 메서드는?", code: "s = {1, 2}", opts: ["remove()", "discard()", "delete()", "clear()"], ans: 1 },
+            { q: "두 집합의 합집합 연산자는?", code: "s1 = {1, 2}, s2 = {2, 3}", opts: ["&", "|", "-", "^"], ans: 1 },
+            { q: "두 집합의 교집합 연산자는?", code: "s1 = {1, 2}, s2 = {2, 3}", opts: ["&", "|", "-", "^"], ans: 0 },
+            { q: "대칭차집합(공통 요소를 제외한 나머지) 연산자는?", code: "", opts: ["&", "|", "-", "^"], ans: 3 },
+            { q: "set('hello')의 결과로 맞는 것은?", code: "", opts: ["{'h', 'e', 'l', 'l', 'o'}", "{'h', 'e', 'l', 'o'}", "['h', 'e', 'l', 'o']", "에러"], ans: 1 }
+        ],
+        dict: [
+            { q: "딕셔너리를 만드는 기호는?", code: "", opts: ["( )", "[ ]", "{ }", "< >"], ans: 2 },
+            { q: "딕셔너리에 대한 설명 중 틀린 것은?", code: "", opts: ["키(Key)와 값(Value)의 쌍이다", "키는 중복될 수 없다", "인덱스로 값에 접근한다", "키는 변경 불가능한 값이어야 한다"], ans: 2 },
+            { q: "중복된 키를 사용하면 어떻게 되나요?", code: "d = {'a': 1, 'a': 2}", opts: ["에러 발생", "값이 1이 된다", "값이 2가 된다", "{'a': 1, 'a': 2}가 된다"], ans: 2 },
+            { q: "모든 키(Key)만 뽑아오는 메서드는?", code: "d = {'n': 'p', 'a': 5}", opts: ["keys()", "values()", "items()", "get()"], ans: 0 },
+            { q: "모든 값(Value)만 뽑아오는 메서드는?", code: "", opts: ["keys()", "values()", "items()", "get()"], ans: 1 },
+            { q: "키와 값의 쌍을 튜플로 묶어서 가져오는 메서드는?", code: "", opts: ["keys()", "values()", "items()", "get()"], ans: 2 },
+            { q: "존재하지 않는 키를 호출했을 때 에러 대신 None을 반환하는 메서드는?", code: "d = {'a': 1}", opts: ["d['b']", "d.keys('b')", "d.get('b')", "d.values('b')"], ans: 2 },
+            { q: "딕셔너리의 모든 요소를 삭제하는 메서드는?", code: "", opts: ["del()", "remove()", "clear()", "discard()"], ans: 2 },
+            { q: "딕셔너리에 'city':'Seoul'을 추가하는 올바른 방법은?", code: "d = {}", opts: ["d.add('city':'Seoul')", "d['city'] = 'Seoul'", "d.append('city','Seoul')", "d.update('city','Seoul')"], ans: 1 },
+            { q: "in 연산자를 딕셔너리에 사용하면 무엇을 검사하나요?", code: "'name' in d", opts: ["값(Value) 존재 여부", "키(Key) 존재 여부", "인덱스 존재 여부", "에러 발생"], ans: 1 }
+        ],
+        func: [
+            { q: "함수를 정의할 때 사용하는 예약어는?", code: "", opts: ["func", "def", "function", "define"], ans: 1 },
+            { q: "함수 정의 시 입력값을 받는 변수를 무엇이라 하나요?", code: "def sum(a, b):", opts: ["인수(Argument)", "매개변수(Parameter)", "지역변수", "전역변수"], ans: 1 },
+            { q: "함수 호출 시 전달하는 실제 값을 무엇이라 하나요?", code: "sum(10, 20)", opts: ["인수(Argument)", "매개변수(Parameter)", "지역변수", "결과값"], ans: 0 },
+            { q: "함수에서 결과값을 돌려줄 때 사용하는 명령어는?", code: "", opts: ["give", "send", "return", "back"], ans: 2 },
+            { q: "여러 값을 return하면 어떤 형태로 반환되나요?", code: "return a, b", opts: ["리스트", "튜플", "집합", "에러 발생"], ans: 1 },
+            { q: "return이 없는 함수는 무엇을 반환하나요?", code: "", opts: ["0", "None", "False", "에러 발생"], ans: 1 },
+            { q: "함수 내부에서 만든 변수의 특징은?", code: "", opts: ["전역 변수이다", "함수 밖에서도 쓸 수 있다", "함수 안에서만 유효하다", "프로그램 종료까지 유지된다"], ans: 2 },
+            { q: "인수의 개수가 정해지지 않았을 때 튜플로 받는 가변 인자는?", code: "", opts: ["*args", "**kwargs", "*kwargs", "**args"], ans: 0 },
+            { q: "키워드 인수를 딕셔너리 형태로 받는 가변 인자는?", code: "", opts: ["*args", "**kwargs", "*kwargs", "**args"], ans: 1 },
+            { q: "함수 밖의 변수와 안의 변수 이름이 같으면?", code: "x = 10\ndef f(): x = 20", opts: ["함수 밖의 x도 20이 된다", "에러가 발생한다", "둘은 서로 다른 변수이다", "함수 호출이 안 된다"], ans: 2 }
+        ]
+    };
+
+    let currentTopic = '';
+    let currentIdx = 0;
+    let score = 0;
+
+    function startQuiz(topic) {
+        currentTopic = topic;
+        currentIdx = 0;
+        score = 0;
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('quiz-area').style.display = 'block';
+        document.getElementById('topic-title').innerText = topic + " Quiz Section";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const questions = allQuizzes[currentTopic];
+        if (currentIdx >= questions.length) {
+            finishQuiz();
+            return;
+        }
+
+        const data = questions[currentIdx];
+        document.getElementById('q-text').innerText = (currentIdx + 1) + ". " + data.q;
+        
+        const codeElement = document.getElementById('q-code');
+        if (data.code) {
+            codeElement.innerText = data.code;
+            document.getElementById('q-code-container').style.display = 'block';
+        } else {
+            document.getElementById('q-code-container').style.display = 'none';
+        }
+
+        const optionsContainer = document.getElementById('q-options');
+        optionsContainer.innerHTML = '';
+        data.opts.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('score-status').innerText = `진행도: ${currentIdx + 1} / ${questions.length}`;
+    }
+
+    function checkAnswer(idx, btn) {
+        const correctIdx = allQuizzes[currentTopic][currentIdx].ans;
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (idx === correctIdx) {
+            btn.classList.add('correct');
+            score++;
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correctIdx].classList.add('correct');
+        }
+        document.getElementById('next-btn').style.display = 'block';
+        currentIdx++;
+    }
+
+    function finishQuiz() {
+        const total = allQuizzes[currentTopic].length;
+        document.getElementById('quiz-area').innerHTML = `
+            <div style="text-align:center; padding: 20px;">
+                <h1>🎊 퀴즈 완료!</h1>
+                <p style="font-size: 1.5rem;">당신의 점수는 <strong>${score} / ${total}</strong> 입니다.</p>
+                <button class="menu-btn" style="width: 200px; margin-top: 20px;" onclick="location.reload()">메인으로 돌아가기</button>
+            </div>
+        `;
+        if(score === total) {
+            // 만점일 경우 더 큰 축하 폭죽
+            const duration = 5 * 1000;
+            const end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    }
+
+    function goHome() {
+        location.reload();
+    }
+</script>
+
+</body>
+</html>
